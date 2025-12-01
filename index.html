@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>JetLearn | Teacher Partner Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- SheetJS for Excel parsing & writing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --jet-yellow: #ffd600;
+            --jet-dark: #111111;
+            --jet-light: #fffdf0;
+            --card-bg: #ffffff;
+            --border-radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #fff7c2 0, #ffffff 40%, #f6f7fb 100%);
+            color: var(--jet-dark);
+            padding: 24px 16px 40px;
+        }
+
+        .app-shell {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--jet-yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            letter-spacing: 1px;
+            font-size: 20px;
+            color: #000;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand-text span:first-child {
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .brand-text span:last-child {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #555;
+            letter-spacing: 0.16em;
+        }
+
+        .badge-soft {
+            font-size: 11px;
+            border-radius: 999px;
+            padding: 4px 10px;
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .btn {
+            border-radius: 999px;
+            border: none;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #000;
+            color: #fff;
+            transition: transform 0.07s ease, box-shadow 0.07s ease, opacity 0.1s ease;
+            white-space: nowrap;
+        }
+
+        .btn.secondary {
+            background: #11182708;
+            color: #111827;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+        }
+
+        .btn-sm {
+            padding: 5px 9px;
+            font-size: 11px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 20px rgba(15, 23, 42, 0.14);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: none;
+            opacity: 0.9;
+        }
+
+        main {
+            display: grid;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            main {
+                grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 18px 18px 20px;
+            box-shadow:
+                0 18px 40px rgba(15, 23, 42, 0.08),
+                0 0 0 1px rgba(15, 23, 42, 0.04);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title-badge {
+            background: var(--jet-yellow);
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .card-sub {
+            font-size: 13px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            font-weight: 500;
+        }
+
+        .field small {
+            color: #6b7280;
+        }
+
+        .field input[type="file"],
+        .field select {
+            font-size: 13px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .summary-pill {
+            border-radius: 14px;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .summary-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #6b7280;
+        }
+
+        .summary-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .summary-note {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .muted {
+            opacity: 0.7;
+            font-size: 12px;
+        }
+
+        .table-wrap {
+            margin-top: 6px;
+            border-radius: 14px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th,
+        td {
+            padding: 7px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.13em;
+            color: #6b7280;
+            background: rgba(249, 250, 251, 0.95);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(249, 250, 251, 0.7);
+        }
+
+        td.amount {
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        .scroll-x {
+            overflow-x: auto;
+        }
+
+        .tag {
+            border-radius: 999px;
+            padding: 2px 7px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            font-size: 10px;
+        }
+
+        .salary-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #ecfeff;
+            color: #0f766e;
+            font-size: 11px;
+        }
+
+        .highlight {
+            background: var(--jet-yellow);
+        }
+
+        /* Roster inputs */
+        .roster-input,
+        .roster-select {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            padding: 4px 6px;
+            font-size: 11px;
+            background: #ffffff;
+        }
+
+        .roster-input:focus,
+        .roster-select:focus {
+            outline: none;
+            border-color: #111827;
+            box-shadow: 0 0 0 1px #11182720;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <header>
+            <div class="brand">
+                <div class="logo-circle">JET</div>
+                <div class="brand-text">
+                    <span>JetLearn</span>
+                    <span>Teacher Partner Portal</span>
+                </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                <div class="badge-soft">
+                    Monthly Educator Effort &nbsp;·&nbsp; <span id="currentMonthLabel">No file</span>
+                </div>
+                <div class="muted">Upload Google Sheet export (.xlsx / .csv)</div>
+            </div>
+        </header>
+
+        <main>
+            <!-- LEFT: Upload + summary -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">
+                            Upload effort sheet
+                            <span class="card-title-badge">Step 1</span>
+                        </div>
+                        <p class="card-sub">
+                            Export your Google Form responses as Excel/CSV and drop the file here.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="fileInput">Monthly Educator Effort Excel / CSV</label>
+                    <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
+                    <small id="fileInfo" class="muted">No file selected.</small>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                    <button class="btn" id="processBtn" type="button">
+                        Calculate salaries
+                    </button>
+                    <button class="btn secondary btn-sm" id="exportCsvBtn" type="button" disabled>
+                        Export salary report (.csv)
+                    </button>
+                    <button class="btn secondary btn-sm" id="exportXlsxBtn" type="button" disabled>
+                        Export salary report (.xlsx)
+                    </button>
+                </div>
+
+                <p class="summary-note">
+                    Tip: In Google Sheets &gt; <strong>File → Download</strong>, choose <strong>Microsoft Excel
+                        (.xlsx)</strong> or
+                    <strong>.csv</strong>, then upload here.
+                </p>
+
+                <hr style="margin:14px 0;border:none;border-top:1px solid rgba(148,163,184,0.35);" />
+
+                <div class="card-header" style="margin-bottom:8px;">
+                    <div>
+                        <div class="card-title">
+                            Payout summary
+                            <span class="card-title-badge">Step 2</span>
+                        </div>
+                        <p class="card-sub">High-level view for this month. All numbers are derived directly from the
+                            uploaded sheet.</p>
+                    </div>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-pill">
+                        <span class="summary-label">Total educators</span>
+                        <span class="summary-value" id="summaryTeachers">0</span>
+                    </div>
+                    <div class="summary-pill">
+                        <span class="summary-label">Total payout (₹)</span>
+                        <span class="summary-value" id="summaryPayout">0</span>
+                    </div>
+                    <div class="summary-pill">
+                        <span class="summary-label">Average payout (₹)</span>
+                        <span class="summary-value" id="summaryAverage">0</span>
+                    </div>
+                </div>
+
+                <div class="summary-note" style="margin-top:10px;">
+                    All rates are configured in one <code>RATES</code> object in the script below, so TPs can update
+                    them in one place when JetLearn policy changes.
+                </div>
+            </section>
+
+            <!-- RIGHT: Detailed table -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">
+                            Educator salary table
+                            <span class="card-title-badge">Step 3</span>
+                        </div>
+                        <p class="card-sub">
+                            One row per teacher. Click the salary chip to see a quick breakdown.
+                        </p>
+                    </div>
+                    <span class="badge-soft">
+                        <span id="rowsInfo">No data loaded</span>
+                    </span>
+                </div>
+
+                <div class="scroll-x table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Educator</th>
+                                <th>Month</th>
+                                <th>Coding (₹)</th>
+                                <th>Maths (₹)</th>
+                                <th>GCSE (₹)</th>
+                                <th>Outschool (₹)</th>
+                                <th>Night (₹)</th>
+                                <th>Conversions (₹)</th>
+                                <th>Reimb. (₹)</th>
+                                <th>Arrears (₹)</th>
+                                <th>Total payout (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="summary-note" style="margin-top:10px;"></p>
+            </section>
+        </main>
+
+        <!-- FULL-WIDTH ROSTER SECTION -->
+        <section class="card" style="margin-top:20px;">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">
+                        Educator roster
+                        <span class="card-title-badge">Step 4</span>
+                    </div>
+                    <p class="card-sub">
+                        Master list of all educators and their pods, learners, audit score, and total slots. Data can be
+                        updated manually for now.
+                    </p>
+                </div>
+                <span class="badge-soft">
+                    <span id="rosterInfo">0 educators listed</span>
+                </span>
+            </div>
+
+            <div class="summary-note" style="margin-bottom:8px;">
+                Tip: Start by filling pod (Maths / Coding / Both), then gradually update learners, critical learners,
+                audit
+                scores, and slots (e.g. 100 / 120) during monthly review.
+            </div>
+
+            <div class="scroll-x table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Educator</th>
+                            <th>Pod</th>
+                            <th>Total learners</th>
+                            <th>Critical learners</th>
+                            <th>Current month audit score</th>
+                            <th>Date of joining</th>
+                            <th>Total slots (e.g. 100 / 120)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rosterBody">
+                        <!-- Roster rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // ============================
+        // 1. CONFIGURE RATES HERE
+        // ============================
+        const RATES = {
+            // Coding
+            paid60C: 375,            // "Paid Hour 60 (C)"
+            paid45C: 300,            // "Paid Hour 45 (C)"
+            trial60C: 150,           // "Trial Hour 60 (C)"
+            paidNoShowC: 150,        // "Paid No Show (C)"
+            trialNoShowC: 0,         // "Trial No Show (C)"
+            paidIncompleteC: 200,    // "Paid Incomplete (C)"
+            trialIncompleteC: 75,    // "Trial Incomplete (C)"
+
+            // Maths
+            paid60M: 375,            // "Paid Hour 60 (M)"
+            paid45M: 300,            // "Paid Hour 45 (M)"
+            trial60M: 150,           // "Trial Hour 60 (M)"
+            paidNoShowM: 150,        // "Paid No Show (M)"
+            trialNoShowM: 0,         // "Trial No Show (M)"
+            trialIncompleteM: 75,    // "Trial Incomplete (M)"
+            paidIncompleteM: 200,    // "Paid Incomplete (M)"
+
+            // GCSE
+            gcse: 400,               // "GCSE"
+            gcseIncomplete: 200,     // "GCSE Incomplete"
+
+            // Outschool
+            outschool1_1: 500,       // "Outschool (1:1)"
+            outschool1_2: 350,       // "Outschool (1:2)"
+            outschool1_4: 250,       // "Outschool (1:4)"
+            outschoolNoShow: 150,    // "Outschool No Show"
+
+            // Extras
+            nightHour: 125,          // "Night Hours" (per class allowance)
+            conversion: 750          // "Conversions" (per trial converted)
+            // Reimbursement & Arrears are direct INR amounts in sheet
+        };
+
+        // Column header mapping (must match Google Sheet headers)
+        const COL = {
+            name: "Name",
+            month: "Month",
+            paid60C: "Paid Hour 60 (C)",
+            paid45C: "Paid Hour 45 (C)",
+            trial60C: "Trial Hour 60 (C)",
+            paidNoShowC: "Paid No Show (C)",
+            trialNoShowC: "Trial No Show (C)",
+            paidIncompleteC: "Paid Incomplete (C)",
+            trialIncompleteC: "Trial Incomplete (C)",
+            paid60M: "Paid Hour 60 (M)",
+            paid45M: "Paid Hour 45 (M)",
+            trial60M: "Trial Hour 60 (M)",
+            paidNoShowM: "Paid No Show (M)",
+            trialNoShowM: "Trial No Show (M)",
+            trialIncompleteM: "Trial Incomplete (M)",
+            paidIncompleteM: "Paid Incomplete (M)",
+            gcse: "GCSE",
+            gcseIncomplete: "GCSE Incomplete",
+            outschool1_1: "Outschool (1:1)",
+            outschool1_2: "Outschool (1:2)",
+            outschool1_4: "Outschool (1:4)",
+            outschoolNoShow: "Outschool No Show",
+            nightHours: "Night Hours",
+            conversions: "Conversions",
+            reimbursement: "Reimbursement",
+            reimbursementDetails: "Reimbursement Details",
+            arrears: "Arrears",
+            arrearsDetails: "Arrears Details"
+        };
+
+        // ============================
+        // 2. UTILS
+        // ============================
+        function toNumber(value) {
+            if (value === undefined || value === null || value === "") return 0;
+            const n = Number(value);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function formatINR(num) {
+            return Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+        }
+
+        // ============================
+        // 3. CORE CALCULATION
+        // ============================
+        function calculateSalaryForRow(row) {
+            const name = row[COL.name] || "Unknown";
+            const month = row[COL.month] || "";
+
+            const paid60C = toNumber(row[COL.paid60C]);
+            const paid45C = toNumber(row[COL.paid45C]);
+            const trial60C = toNumber(row[COL.trial60C]);
+            const paidNoShowC = toNumber(row[COL.paidNoShowC]);
+            const trialNoShowC = toNumber(row[COL.trialNoShowC]);
+            const paidIncompleteC = toNumber(row[COL.paidIncompleteC]);
+            const trialIncompleteC = toNumber(row[COL.trialIncompleteC]);
+
+            const paid60M = toNumber(row[COL.paid60M]);
+            const paid45M = toNumber(row[COL.paid45M]);
+            const trial60M = toNumber(row[COL.trial60M]);
+            const paidNoShowM = toNumber(row[COL.paidNoShowM]);
+            const trialNoShowM = toNumber(row[COL.trialNoShowM]);
+            const trialIncompleteM = toNumber(row[COL.trialIncompleteM]);
+            const paidIncompleteM = toNumber(row[COL.paidIncompleteM]);
+
+            const gcse = toNumber(row[COL.gcse]);
+            const gcseIncomplete = toNumber(row[COL.gcseIncomplete]);
+
+            const os1_1 = toNumber(row[COL.outschool1_1]);
+            const os1_2 = toNumber(row[COL.outschool1_2]);
+            const os1_4 = toNumber(row[COL.outschool1_4]);
+            const osNoShow = toNumber(row[COL.outschoolNoShow]);
+
+            const nightHours = toNumber(row[COL.nightHours]);
+            const conversions = toNumber(row[COL.conversions]);
+
+            const reimbursement = toNumber(row[COL.reimbursement]);
+            const arrears = toNumber(row[COL.arrears]);
+
+            const codingAmount =
+                paid60C * RATES.paid60C +
+                paid45C * RATES.paid45C +
+                trial60C * RATES.trial60C +
+                paidNoShowC * RATES.paidNoShowC +
+                trialNoShowC * RATES.trialNoShowC +
+                paidIncompleteC * RATES.paidIncompleteC +
+                trialIncompleteC * RATES.trialIncompleteC;
+
+            const mathsAmount =
+                paid60M * RATES.paid60M +
+                paid45M * RATES.paid45M +
+                trial60M * RATES.trial60M +
+                paidNoShowM * RATES.paidNoShowM +
+                trialNoShowM * RATES.trialNoShowM +
+                trialIncompleteM * RATES.trialIncompleteM +
+                paidIncompleteM * RATES.paidIncompleteM;
+
+            const gcseAmount =
+                gcse * RATES.gcse +
+                gcseIncomplete * RATES.gcseIncomplete;
+
+            const outschoolAmount =
+                os1_1 * RATES.outschool1_1 +
+                os1_2 * RATES.outschool1_2 +
+                os1_4 * RATES.outschool1_4 +
+                osNoShow * RATES.outschoolNoShow;
+
+            const nightAmount = nightHours * RATES.nightHour;
+            const conversionAmount = conversions * RATES.conversion;
+
+            const total =
+                codingAmount +
+                mathsAmount +
+                gcseAmount +
+                outschoolAmount +
+                nightAmount +
+                conversionAmount +
+                reimbursement +
+                arrears;
+
+            const breakdown = {
+                name,
+                month,
+                codingAmount,
+                mathsAmount,
+                gcseAmount,
+                outschoolAmount,
+                nightAmount,
+                conversionAmount,
+                reimbursement,
+                arrears,
+                total,
+                counts: {
+                    paid60C, paid45C, trial60C, paidNoShowC, trialNoShowC, paidIncompleteC, trialIncompleteC,
+                    paid60M, paid45M, trial60M, paidNoShowM, trialNoShowM, trialIncompleteM, paidIncompleteM,
+                    gcse, gcseIncomplete,
+                    os1_1, os1_2, os1_4, osNoShow,
+                    nightHours, conversions
+                }
+            };
+
+            console.log("Teacher breakdown:", breakdown);
+            return breakdown;
+        }
+
+        // ============================
+        // 4. DOM HOOKS (salary part)
+        // ============================
+        const fileInput = document.getElementById("fileInput");
+        const processBtn = document.getElementById("processBtn");
+        const exportCsvBtn = document.getElementById("exportCsvBtn");
+        const exportXlsxBtn = document.getElementById("exportXlsxBtn");
+        const fileInfo = document.getElementById("fileInfo");
+        const currentMonthLabel = document.getElementById("currentMonthLabel");
+        const summaryTeachers = document.getElementById("summaryTeachers");
+        const summaryPayout = document.getElementById("summaryPayout");
+        const summaryAverage = document.getElementById("summaryAverage");
+        const resultsBody = document.getElementById("resultsBody");
+        const rowsInfo = document.getElementById("rowsInfo");
+
+        let lastResults = [];
+
+        fileInput.addEventListener("change", () => {
+            const file = fileInput.files[0];
+            if (!file) {
+                fileInfo.textContent = "No file selected.";
+                return;
+            }
+            fileInfo.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        });
+
+        processBtn.addEventListener("click", () => {
+            const file = fileInput.files[0];
+            if (!file) {
+                alert("Please choose an Excel / CSV file first.");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: "array" });
+
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+
+                const json = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+                if (!json.length) {
+                    alert("The uploaded sheet appears to be empty.");
+                    return;
+                }
+
+                lastResults = json.map(calculateSalaryForRow);
+                renderResults(lastResults);
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        function renderResults(results) {
+            resultsBody.innerHTML = "";
+            if (!results.length) {
+                rowsInfo.textContent = "No data loaded";
+                summaryTeachers.textContent = "0";
+                summaryPayout.textContent = "0";
+                summaryAverage.textContent = "0";
+                exportCsvBtn.disabled = true;
+                exportXlsxBtn.disabled = true;
+                currentMonthLabel.textContent = "No file";
+                return;
+            }
+
+            const firstMonth = results.find(r => r.month)?.month || "Mixed / not set";
+            currentMonthLabel.textContent = firstMonth;
+
+            let totalPayout = 0;
+            results.forEach((r) => {
+                totalPayout += r.total;
+
+                const tr = document.createElement("tr");
+
+                const nameTd = document.createElement("td");
+                nameTd.textContent = r.name;
+                tr.appendChild(nameTd);
+
+                const monthTd = document.createElement("td");
+                monthTd.textContent = r.month;
+                tr.appendChild(monthTd);
+
+                const makeAmountTd = (value) => {
+                    const td = document.createElement("td");
+                    td.className = "amount";
+                    td.textContent = formatINR(value);
+                    return td;
+                };
+
+                tr.appendChild(makeAmountTd(r.codingAmount));
+                tr.appendChild(makeAmountTd(r.mathsAmount));
+                tr.appendChild(makeAmountTd(r.gcseAmount));
+                tr.appendChild(makeAmountTd(r.outschoolAmount));
+                tr.appendChild(makeAmountTd(r.nightAmount));
+                tr.appendChild(makeAmountTd(r.conversionAmount));
+                tr.appendChild(makeAmountTd(r.reimbursement));
+                tr.appendChild(makeAmountTd(r.arrears));
+
+                const totalTd = document.createElement("td");
+                totalTd.className = "amount";
+                const chip = document.createElement("span");
+                chip.className = "salary-chip";
+                chip.textContent = "₹ " + formatINR(r.total);
+                chip.title = "Click for quick breakdown in console";
+                chip.addEventListener("click", () => {
+                    console.log("Detailed breakdown for", r.name, r);
+                    alert(
+                        `${r.name}\n\nCoding: ₹${formatINR(r.codingAmount)}\nMaths: ₹${formatINR(r.mathsAmount)}\nGCSE: ₹${formatINR(r.gcseAmount)}\nOutschool: ₹${formatINR(r.outschoolAmount)}\nNight: ₹${formatINR(r.nightAmount)}\nConversions: ₹${formatINR(r.conversionAmount)}\nReimb.: ₹${formatINR(r.reimbursement)}\nArrears: ₹${formatINR(r.arrears)}\n\nTotal payout: ₹${formatINR(r.total)}`
+                    );
+                });
+                totalTd.appendChild(chip);
+                tr.appendChild(totalTd);
+
+                resultsBody.appendChild(tr);
+            });
+
+            const totalTeachers = results.length;
+            summaryTeachers.textContent = totalTeachers;
+            summaryPayout.textContent = formatINR(totalPayout);
+            summaryAverage.textContent = formatINR(totalPayout / totalTeachers);
+            rowsInfo.textContent = `${totalTeachers} educators loaded`;
+
+            exportCsvBtn.disabled = false;
+            exportXlsxBtn.disabled = false;
+        }
+
+        // ============================
+        // 5. EXPORT RESULTS (CSV + XLSX)
+        // ============================
+        function toCsvValue(value) {
+            const str = String(value ?? "");
+            if (/[",\n]/.test(str)) {
+                return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        }
+
+        function buildRowsArray() {
+            const rows = [];
+            rows.push(["JetLearn Teacher Partner Salary Report"]);
+            rows.push(["Generated at", new Date().toLocaleString()]);
+            rows.push([]);
+
+            rows.push([
+                "Name",
+                "Month",
+                "Coding (₹)",
+                "Maths (₹)",
+                "GCSE (₹)",
+                "Outschool (₹)",
+                "Night (₹)",
+                "Conversions (₹)",
+                "Reimbursement (₹)",
+                "Arrears (₹)",
+                "Total Payout (₹)"
+            ]);
+
+            lastResults.forEach(r => {
+                rows.push([
+                    r.name,
+                    r.month,
+                    r.codingAmount,
+                    r.mathsAmount,
+                    r.gcseAmount,
+                    r.outschoolAmount,
+                    r.nightAmount,
+                    r.conversionAmount,
+                    r.reimbursement,
+                    r.arrears,
+                    r.total
+                ]);
+            });
+
+            return rows;
+        }
+
+        exportCsvBtn.addEventListener("click", () => {
+            if (!lastResults.length) return;
+
+            const rows = buildRowsArray();
+            const csvString = rows
+                .map(row => row.map(toCsvValue).join(","))
+                .join("\r\n");
+
+            const blob = new Blob([csvString], { type: "text/cv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "jetlearn_tp_salary_report.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        exportXlsxBtn.addEventListener("click", () => {
+            if (!lastResults.length) return;
+
+            const rows = buildRowsArray();
+            const worksheet = XLSX.utils.aoa_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Salary Report");
+
+            const wbout = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+            const blob = new Blob([wbout], { type: "application/octet-stream" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "jetlearn_tp_salary_report.xlsx";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // ============================
+        // 6. EDUCATOR ROSTER SECTION
+        // ============================
+
+        const rosterBody = document.getElementById("rosterBody");
+        const rosterInfo = document.getElementById("rosterInfo");
+
+        // All names you gave, rest fields blank for now
+        const rosterTeachers = [
+            "Aditi chauhan", "Aditi Gautam", "Ainu Phukan", "Amruta Gavade", "Anjali", "Aradhna Singhal",
+            "Arindam Bhowmick", "Arshiya fatima", "Arunita Bera", "Bindushree CD", "Diksha Neneva",
+            "Jagruti Biyani", "Lakshmi Priya", "Meher Gayathri", "Pulkit Chawla", "Rafiya Mohapatra",
+            "Sana Shaikh", "Sangeeta Sarkar", "Sanjana Gopalkrishna", "Shirin Tabassum", "Simran Sharma",
+            "Stuti Gupta", "Tarannum Page", "Vidhi Rajani", "Sindhuja R", "Ayesha Ahmed", "Manisha Singh",
+            "Shruti Mehta", "Payal Ahuja", "Fathimathul S", "Vavaldas Harshini", "Shruti Sharma",
+            "Florence Bogor", "Anusha Jain", "Diksha Shetty", "Afia khizer", "Ritu Chaddha",
+            "Xavier Kristeen Ottilia", "Rashmi Mishra", "Fatema Hasan", "Shivani Nikam",
+            "Auxiliya Priya Peter", "Shobhit Gupta", "Ayushi Trivedi", "Anamika Thokale", "Twinkle Teena",
+            "Naqiya Pardawala", "Aarshi", "LovepreetKaur Chadha", "Danstan Omufira Were",
+            "Priya Srivastava", "Anjali Jain", "Gaythri Karthikeyan", "Suparna Basu", "Ayushi Vashisht",
+            "Nasreen Shaikh", "Rahat Sheikh", "Nadine Skaf", "Pooja Grover", "Sachi Sanatan",
+            "Swati Srivastava", "Bipasha Bhatia", "Samah Harakeh", "Mranila P", "Minha Khan", "Malobika",
+            "Renuka Gupta", "Shreya Poojari", "Pooja Shah", "Tasneem", "Kanimozhi", "Reema Maniyar",
+            "Abhiruchi Pillai", "Shadiya Sulaiman", "Momina", "Srijita Naha", "Simleen Kaur", "Sumaiya",
+            "Ravneet", "Samriddhi Kishore", "Laurin Saimbang", "Malvika", "Shivani Godbole",
+            "Sherillyn Tomokarijo", "Kanika Mittal", "Nimisha Borah", "Blessy John", "Aliya T",
+            "Krupa Parekh", "Khushboo Mourya", "Betty Ann", "Janmejay Pathak", "Pooja Chhikara",
+            "Snehpreet Kaur", "Shalini Tiwari", "Misbah Shaikh", "Gargi Singh", "Sruthi L",
+            "Bhuvaneswari Ellappan", "Kiranpreet Kaur", "Urusa Adhikari", "Akshay Gurnani", "Aakash",
+            "Purnima", "Aruj Khan", "Muskan Garg", "Kavita Tripathi", "Sania Madoo", "Prajakta Bait",
+            "Kim Jeoffrey Cuevas", "Rishi R", "Pavitra Ravisankar", "Pallavi Katkule", "Manharan Kaur",
+            "Princi Sethia", "Riya Maurya", "Sayed Urooj Abbas", "Sindhu Bhat", "Sweta Kota", "Neethu Prakash",
+            "Poonam Sharma", "Sahiba Raza", "Sanya Srivastava", "Ankita Sinha", "Amit Panghal",
+            "Poulomi Maity", "Johncy Paul", "Radhika Irkal", "Sandep Kaur", "Tanshi Sharma",
+            "Khushboo Fakih", "Kabita Easo", "Vertika Singh", "Vidhi Agarwal", "Malaika", "Harsh Mishra",
+            "Manasi Menon", "Shivangi Mishra", "Aqib bhatt", "Shwetha Katari", "Maneasseh Jackson",
+            "Jigyasa Gyanani", "Svara Raksha", "Subhashini Arvind", "Sana Awais", "Sakshi Badgujjar",
+            "Swapnil Dutta", "Abhi Jain", "Rohit", "Abhigyan Sarmah", "Jyoti Patil", "Subhasish Karmakar",
+            "Mehak Bajaj", "Taslim Memon", "Tanya Jaiswal", "Vikas Singh", "Eshayat", "Hafsa Shaikh",
+            "Kingsley C. Udonyah", "Hajira Kulsum", "Kajol Achhra", "sakina jaorawala", "Shipra Mittal",
+            "Akansha Yadav", "Hardeep Kaur", "Tanu Datta", "RAMAKANT CHANDLA", "Naindeep Kaur", "Soni",
+            "Neetha anna mathew", "Nisha Rani", "Amritpal Kaur", "Avishikta Dutta", "Anushka K R",
+            "Rachana Kumbha", "Sanchi Agarwal", "Javeria Firdous", "Ganavi", "Reshma V Nair",
+            "Saloni Jain", "Shreya Gowda", "Nameerah Kazi"
+        ].map((name) => ({
+            name,
+            pod: "",           // Maths / Coding / Both / Other
+            learners: "",
+            critical: "",
+            auditScore: "",
+            doj: "",
+            slots: ""          // e.g. 100 / 120
+        }));
+
+        function renderRoster() {
+            rosterBody.innerHTML = "";
+            rosterTeachers.forEach((t, index) => {
+                const tr = document.createElement("tr");
+
+                const nameTd = document.createElement("td");
+                nameTd.textContent = t.name;
+                tr.appendChild(nameTd);
+
+                // Pod select
+                const podTd = document.createElement("td");
+                const podSelect = document.createElement("select");
+                podSelect.className = "roster-select";
+                ["", "Maths", "Coding", "Both", "Other"].forEach(opt => {
+                    const o = document.createElement("option");
+                    o.value = opt;
+                    o.textContent = opt === "" ? "Select pod" : opt;
+                    if (opt === t.pod) o.selected = true;
+                    podSelect.appendChild(o);
+                });
+                podSelect.dataset.index = index;
+                podSelect.dataset.field = "pod";
+                podTd.appendChild(podSelect);
+                tr.appendChild(podTd);
+
+                // Numeric/text fields
+                const makeInputCell = (field, type = "number", placeholder = "") => {
+                    const td = document.createElement("td");
+                    const input = document.createElement("input");
+                    input.className = "roster-input";
+                    input.type = type;
+                    input.placeholder = placeholder;
+                    input.value = t[field] || "";
+                    input.dataset.index = index;
+                    input.dataset.field = field;
+                    td.appendChild(input);
+                    return td;
+                };
+
+                tr.appendChild(makeInputCell("learners", "number", "e.g. 12"));
+                tr.appendChild(makeInputCell("critical", "number", "e.g. 2"));
+                tr.appendChild(makeInputCell("auditScore", "number", "e.g. 4.8"));
+
+                // Date of joining
+                const dojTd = document.createElement("td");
+                const dojInput = document.createElement("input");
+                dojInput.className = "roster-input";
+                dojInput.type = "date";
+                dojInput.value = t.doj || "";
+                dojInput.dataset.index = index;
+                dojInput.dataset.field = "doj";
+                dojTd.appendChild(dojInput);
+                tr.appendChild(dojTd);
+
+                // Slots
+                tr.appendChild(makeInputCell("slots", "number", "e.g. 100 or 120"));
+
+                rosterBody.appendChild(tr);
+            });
+
+            rosterInfo.textContent = `${rosterTeachers.length} educators listed`;
+
+            // Attach listeners after render
+            rosterBody.querySelectorAll(".roster-input, .roster-select").forEach((el) => {
+                el.addEventListener("input", (e) => {
+                    const idx = Number(e.target.dataset.index);
+                    const field = e.target.dataset.field;
+                    if (!Number.isFinite(idx) || !field) return;
+                    rosterTeachers[idx][field] = e.target.value;
+                    console.log("Updated roster:", rosterTeachers[idx]);
+                });
+            });
+        }
+
+        renderRoster();
+    </script>
+</body>
+
+</html>
